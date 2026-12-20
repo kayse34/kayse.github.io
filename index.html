@@ -29,6 +29,20 @@
       </button>
       <div class="copy-status" id="copy-status" aria-live="polite"></div>
 
+      <section class="server-status" id="server-status" aria-label="Статус Minecraft-сервера" aria-live="polite">
+        <div class="server-status-main">
+          <span class="status-indicator is-loading" id="status-indicator" aria-hidden="true"></span>
+          <span class="status-label" id="status-label">ПРОВЕРЯЕМ СЕРВЕР</span>
+          <span class="status-separator" aria-hidden="true">·</span>
+          <span class="status-players" id="status-players">— / — ИГРОКОВ</span>
+        </div>
+        <div class="server-status-meta">
+          <span id="status-refresh">Обновление через 60 сек.</span>
+          <span class="status-meta-separator" aria-hidden="true">·</span>
+          <span id="status-checked">Ожидание первой проверки</span>
+        </div>
+      </section>
+
       <nav class="social-links" aria-label="Ссылки сервера">
         <a class="social-button" id="discord-link" href="#" target="_blank" rel="noopener noreferrer">
           <svg class="social-icon discord-icon" viewBox="0 0 64 64" aria-hidden="true">
@@ -52,6 +66,14 @@
             <path d="M12 18c1.6-2.3 3.7-4.2 6.1-5.7M45.5 51.5c2.2-1.5 4.1-3.4 5.5-5.7" />
           </svg>
           <span>ДОНАТ</span>
+        </a>
+        <a class="social-button" id="voice-chat-link" href="https://www.google.com/search?q=%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C+%D0%BC%D0%BE%D0%B4+Simple+Voice+Chat+26.3" target="_blank" rel="noopener noreferrer" aria-label="Найти Simple Voice Chat для Minecraft 26.3">
+          <svg class="social-icon voice-chat-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M24 13v20a8 8 0 0 0 16 0V13a8 8 0 0 0-16 0Z" />
+            <path d="M16 29v4a16 16 0 0 0 32 0v-4M32 49v7M23 56h18" />
+            <path d="M20 10 16 14M44 10l4 4" />
+          </svg>
+          <span>SIMPLE VOICE CHAT</span>
         </a>
       </nav>
     </section>
