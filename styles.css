@@ -150,6 +150,46 @@ a, button { font: inherit; }
   color: var(--muted);
   font-size: 12px;
 }
+.server-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 0;
+  color: #bdbdbd;
+  text-align: center;
+}
+.server-status-main, .server-status-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.server-status-main {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #888;
+}
+.status-indicator.is-loading { background: #888; animation: status-pulse 1.2s ease-in-out infinite; }
+.status-indicator.is-online { background: #69b879; }
+.status-indicator.is-offline, .status-indicator.is-error { background: #c16c6c; }
+.status-label { color: #e5e5e5; }
+.status-players { color: #aaa; }
+.status-separator, .status-meta-separator { color: #666; }
+.server-status-meta {
+  color: #777;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+@keyframes status-pulse { 50% { opacity: .35; } }
 
 /* Социальные ссылки и кнопка доната */
 .social-links {
@@ -492,6 +532,9 @@ a, button { font: inherit; }
     letter-spacing: -.065em;
   }
   .copy-button { min-height: 52px; margin-top: 15px; padding-inline: 22px; }
+  .server-status { margin-top: 9px; }
+  .server-status-main { font-size: 11px; }
+  .server-status-meta { font-size: 10px; }
   .social-links { gap: 10px; margin-top: 13px; }
   .social-button {
     flex: 1 1 100%;
