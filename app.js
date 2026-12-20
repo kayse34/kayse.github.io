@@ -11,6 +11,69 @@
   }
   document.title = `KAYSE — ${serverIp}`;
 
+  // Статус Minecraft-сервера: запрос к внешнему MCStatus API раз в 60 секунд.
+  const statusIndicator = document.getElementById("status-indicator");
+  const statusLabel = document.getElementById("status-label");
+  const statusPlayers = document.getElementById("status-players");
+  const statusRefresh = document.getElementById("status-refresh");
+  const statusChecked = document.getElementById("status-checked");
+  const STATUS_UPDATE_SECONDS = 60;
+  let secondsUntilUpdate = STATUS_UPDATE_SECONDS;
+  let statusRequestInProgress = false;
+
+  function setServerStatus(state, label) {
+    if (statusIndicator) {
+      statusIndicator.classList.remove("is-loading", "is-online", "is-offline", "is-error");
+      statusIndicator.classList.add(state);
+    }
+    if (statusLabel) statusLabel.textContent = label;
+  }
+
+  function updateStatusCountdown() {
+    if (statusRefresh) statusRefresh.textContent = `Обновление через ${secondsUntilUpdate} сек.`;
+  }
+
+  async function refreshServerStatus() {
+    if (statusRequestInProgress || !serverIp) return;
+    statusRequestInProgress = true;
+    try {
+      const endpoint = `https://api.mcstatus.io/v2/status/java/${encodeURIComponent(serverIp)}`;
+      const response = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
+      if (!response.ok) throw new Error(`MCStatus API: ${response.status}`);
+      const data = await response.json();
+
+      if (data.online) {
+        setServerStatus("is-online", "СЕРВЕР ОНЛАЙН");
+        const online = Number(data.players?.online);
+        const max = Number(data.players?.max);
+        statusPlayers.textContent = `${Number.isFinite(online) ? online : 0} / ${Number.isFinite(max) ? max : "—"} ИГРОКОВ`;
+      } else {
+        setServerStatus("is-offline", "СЕРВЕР ОФЛАЙН");
+        statusPlayers.textContent = "0 / — ИГРОКОВ";
+      }
+      if (statusChecked) {
+        statusChecked.textContent = `Проверено: ${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+      }
+    } catch (error) {
+      setServerStatus("is-error", "СТАТУС НЕДОСТУПЕН");
+      if (statusPlayers) statusPlayers.textContent = "— / — ИГРОКОВ";
+      if (statusChecked) statusChecked.textContent = "Не удалось получить данные";
+    } finally {
+      statusRequestInProgress = false;
+      secondsUntilUpdate = STATUS_UPDATE_SECONDS;
+      updateStatusCountdown();
+    }
+  }
+
+  if (statusIndicator && statusLabel && statusPlayers && statusRefresh && statusChecked) {
+    refreshServerStatus();
+    window.setInterval(() => {
+      secondsUntilUpdate = Math.max(0, secondsUntilUpdate - 1);
+      updateStatusCountdown();
+      if (secondsUntilUpdate === 0) refreshServerStatus();
+    }, 1000);
+  }
+
   // Правила сервера
   const rulesList = document.getElementById("rules-list");
   if (rulesList && Array.isArray(config.rules)) {
