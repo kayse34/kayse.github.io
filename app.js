@@ -11,6 +11,88 @@
   }
   document.title = `KAYSE — ${serverIp}`;
 
+  // Ненавязчивое появление элементов при прокрутке.
+  const revealTargets = document.querySelectorAll(
+    ".server-version, .server-ip-wrap, .copy-button, .server-status, .social-button, .section-overline, .info-spoiler, .site-footer"
+  );
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    revealTargets.forEach((element) => element.classList.add("reveal-item"));
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+    revealTargets.forEach((element) => revealObserver.observe(element));
+  }
+
+  // Скрытая пасхалка: несколько нажатий по подписи в самом низу сайта.
+  const easterTrigger = document.getElementById("easter-egg-trigger");
+  const easterMessage = document.getElementById("easter-egg-message");
+  let easterClicks = 0;
+  let easterResetTimer;
+  if (easterTrigger && easterMessage) {
+    easterTrigger.addEventListener("click", () => {
+      easterClicks += 1;
+      window.clearTimeout(easterResetTimer);
+      if (easterClicks >= 5) {
+        easterTrigger.classList.add("is-found");
+        easterMessage.textContent = "СЕКРЕТ НАЙДЕН — УВИДИМСЯ В МИРЕ K.S.T";
+        easterClicks = 0;
+      } else {
+        easterResetTimer = window.setTimeout(() => { easterClicks = 0; }, 1800);
+      }
+    });
+  }
+
+  // Новогоднее оформление: состояние сохраняется на устройстве пользователя.
+  const holidayToggle = document.getElementById("holiday-toggle");
+  const snowLayer = document.getElementById("snow-layer");
+  const HOLIDAY_STORAGE_KEY = "kst-holiday-mode";
+  const holidayDefaultOn = true;
+  let holidayEnabled = holidayDefaultOn;
+  try {
+    const savedHolidayMode = window.localStorage.getItem(HOLIDAY_STORAGE_KEY);
+    if (savedHolidayMode === "off") holidayEnabled = false;
+    if (savedHolidayMode === "on") holidayEnabled = true;
+  } catch (_) {}
+
+  function applyHolidayMode(enabled) {
+    holidayEnabled = enabled;
+    document.body.classList.toggle("holiday-off", !enabled);
+    if (holidayToggle) {
+      holidayToggle.textContent = `НОВОГОДНИЙ РЕЖИМ: ${enabled ? "ВКЛ" : "ВЫКЛ"}`;
+      holidayToggle.setAttribute("aria-pressed", String(enabled));
+      holidayToggle.setAttribute("aria-label", enabled ? "Отключить новогоднее оформление" : "Включить новогоднее оформление");
+    }
+    try { window.localStorage.setItem(HOLIDAY_STORAGE_KEY, enabled ? "on" : "off"); } catch (_) {}
+  }
+
+  if (holidayToggle) {
+    applyHolidayMode(holidayEnabled);
+    holidayToggle.addEventListener("click", () => applyHolidayMode(!holidayEnabled));
+  }
+
+  if (snowLayer) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobileView = window.matchMedia("(max-width: 760px)").matches;
+    const flakeCount = reducedMotion ? 0 : (mobileView ? 20 : 48);
+    for (let i = 0; i < flakeCount; i += 1) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.textContent = i % 4 === 0 ? "✦" : "•";
+      flake.style.left = `${(i * 37 + 11) % 100}%`;
+      flake.style.setProperty("--flake-size", `${4 + (i % 5) * 2}px`);
+      flake.style.setProperty("--flake-speed", `${12 + (i % 9) * 1.8}s`);
+      flake.style.setProperty("--flake-delay", `${-(i * 1.13) % 20}s`);
+      flake.style.setProperty("--flake-drift", `${(i % 2 ? 1 : -1) * (12 + (i % 6) * 7)}px`);
+      snowLayer.appendChild(flake);
+    }
+  }
+
   // Статус Minecraft-сервера: запрос к внешнему MCStatus API раз в 60 секунд.
   const statusIndicator = document.getElementById("status-indicator");
   const statusLabel = document.getElementById("status-label");
@@ -96,6 +178,7 @@
       (Array.isArray(group.subsections) ? group.subsections : []).forEach((sub, subIndex) => {
         const subsection = document.createElement("div");
         subsection.className = "rule-subsection";
+        subsection.id = `rule-${groupIndex + 1}-${subIndex + 1}`;
 
         const subheading = document.createElement("h3");
         subheading.className = "rule-subtitle";
@@ -194,6 +277,45 @@
   // Инструкции для новых игроков и преимущества сервера
   renderTextList("how-to-play-list", config.howToPlay, "li");
   renderTextList("advantages-list", config.advantages, "li");
+  const voiceChatFeature = Array.from(document.querySelectorAll("#advantages-list .info-item-title"))
+    .find((node) => node.textContent.trim() === "Голосовой чат Simple Voice Chat");
+  if (voiceChatFeature) voiceChatFeature.closest("li").id = "voice-chat-feature";
+  renderFaq("faq-list", config.faq);
+
+  function renderFaq(elementId, entries) {
+    const list = document.getElementById(elementId);
+    if (!list || !Array.isArray(entries)) return;
+    list.replaceChildren();
+    entries.forEach((entry) => {
+      const article = document.createElement("article"); article.className = "faq-item";
+      const question = document.createElement("h3"); question.className = "faq-question";
+      question.textContent = String(entry.question || "Вопрос"); article.append(question);
+      const answer = document.createElement("p"); answer.className = "faq-answer";
+      (Array.isArray(entry.answer) ? entry.answer : [{ text: String(entry.answer || "") }]).forEach((part) => {
+        if (part && part.target) {
+          const link = document.createElement("a"); link.href = `#${part.target}`;
+          link.className = "faq-rule-link"; link.textContent = String(part.text || "смотреть раздел");
+          link.dataset.scrollTarget = String(part.target); answer.append(link);
+        } else answer.append(document.createTextNode(String(part?.text || "")));
+      });
+      article.append(answer); list.append(article);
+    });
+  }
+
+  function jumpToTarget(targetId) {
+    const target = document.getElementById(targetId); if (!target) return;
+    const details = target.closest("details.info-spoiler"); if (details) details.open = true;
+    window.requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.remove("anchor-highlight"); void target.offsetWidth;
+      target.classList.add("anchor-highlight");
+      window.setTimeout(() => target.classList.remove("anchor-highlight"), 2400);
+    });
+  }
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-scroll-target]");
+    if (!link) return; event.preventDefault(); jumpToTarget(link.dataset.scrollTarget);
+  });
 
   function renderTextList(elementId, values, itemTag) {
     const list = document.getElementById(elementId);

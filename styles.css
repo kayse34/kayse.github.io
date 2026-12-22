@@ -6,6 +6,8 @@
   --line: #292929;
   --button: #111111;
   --button-hover: #1c1c1c;
+  --pixel: #777;
+  --ease-soft: cubic-bezier(.22, 1, .36, 1);
 }
 
 * { box-sizing: border-box; }
@@ -38,6 +40,34 @@ a, button { font: inherit; }
   padding: 0 8px;
   overflow: visible;
 }
+.hero-coordinate {
+  margin: 0 0 17px;
+  color: #686868;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .22em;
+}
+.hero-coordinate span { padding: 0 7px; color: #aaa; }
+.server-description { width: min(620px, calc(100% - 24px)); margin: -5px auto 22px; color: #aaa; font-size: 14px; line-height: 1.65; text-align: center; }
+.pixel-decor {
+  position: absolute;
+  z-index: -1;
+  top: 23%;
+  display: grid;
+  grid-template-columns: repeat(3, 12px);
+  grid-auto-rows: 12px;
+  gap: 5px;
+  opacity: .48;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.pixel-decor span { display: block; border: 1px solid #444; background: #141414; }
+.pixel-decor span:nth-child(2) { transform: translateY(17px); background: #242424; }
+.pixel-decor span:nth-child(3) { transform: translateY(34px); }
+.pixel-decor-left { left: max(7%, calc((100vw - 1180px) / 2)); }
+.pixel-decor-right { right: max(7%, calc((100vw - 1180px) / 2)); transform: rotate(8deg); }
+.pixel-decor-right span:nth-child(1) { transform: translateY(34px); }
+.pixel-decor-right span:nth-child(2) { transform: translateY(17px); }
 .server-version {
   display: inline-flex;
   align-items: center;
@@ -245,12 +275,33 @@ a, button { font: inherit; }
 
 /* Сворачиваемые информационные разделы */
 .info-sections {
+  position: relative;
   display: grid;
   gap: 14px;
   width: min(1080px, calc(100% - 48px));
   margin: 10px auto 58px;
 }
+.section-overline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px 3px;
+  color: #777;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+.pixel-mark {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border: 1px solid #aaa;
+  box-shadow: 4px 4px 0 -1px #555;
+}
+.overline-line { height: 1px; flex: 1; background: linear-gradient(90deg, #393939, transparent); }
+.overline-coordinate { color: #555; font-variant-numeric: tabular-nums; }
 .info-spoiler {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   border: 1px solid #353535;
@@ -272,6 +323,19 @@ a, button { font: inherit; }
 .spoiler-summary::-webkit-details-marker { display: none; }
 .spoiler-summary::marker { content: ""; }
 .spoiler-summary:hover { background: #141414; }
+.spoiler-summary::before, .spoiler-summary::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #555;
+  opacity: .65;
+  transition: opacity .25s ease, transform .35s var(--ease-soft);
+}
+.spoiler-summary::before { top: 13px; left: 13px; }
+.spoiler-summary::after { right: 13px; bottom: 13px; }
+.spoiler-summary:hover::before { transform: translate(2px, 2px); opacity: 1; }
+.spoiler-summary:hover::after { transform: translate(-2px, -2px); opacity: 1; }
 .spoiler-summary:focus-visible {
   outline: 2px solid #aaa;
   outline-offset: -4px;
@@ -488,6 +552,16 @@ a, button { font: inherit; }
 }
 .info-list li { padding: 0; text-align: center; }
 .info-list li::marker { color: #888; font-weight: 700; }
+.faq-block { width: min(900px, 100%); margin: 30px auto 0; padding-top: 24px; border-top: 1px solid var(--line); }
+.faq-heading { margin: 0 0 18px; color: #888; font-size: 11px; letter-spacing: .16em; text-align: center; }
+.faq-list { display: grid; gap: 12px; }
+.faq-item { padding: 18px 20px; border: 1px solid #292929; border-radius: 3px; background: #101010; text-align: left; }
+.faq-question { margin: 0 0 9px; color: #eee; font-size: 17px; }
+.faq-answer { margin: 0; color: #aaa; font-size: 15px; line-height: 1.7; }
+.faq-rule-link { color: #f0f0f0; font-weight: 700; text-decoration: underline; text-decoration-color: #777; text-underline-offset: 3px; }
+.faq-rule-link:hover { color: #fff; text-decoration-color: #fff; }
+.anchor-highlight { animation: anchor-pulse 2.4s ease; }
+@keyframes anchor-pulse { 0%, 100% { background-color: transparent; } 18%, 72% { background-color: #292929; box-shadow: 0 0 0 10px #292929; } }
 .advantages-list { list-style: none; }
 .advantages-list li::before { content: "•"; color: #888; margin-right: .55em; }
 .rich-info-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -510,11 +584,26 @@ a, button { font: inherit; }
   letter-spacing: .08em;
 }
 .footer-brand {
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  background: transparent;
   color: #555;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .16em;
+  cursor: pointer;
+  transition: color .25s ease, border-color .25s ease, background .25s ease;
 }
+.footer-brand:hover, .footer-brand.is-found { color: #aaa; border-color: #333; background: #101010; }
+.easter-egg-message { min-height: 14px; margin: 5px 0 0; color: #777; font-size: 10px; letter-spacing: .08em; }
+
+/* Плавное появление при прокрутке */
+.reveal-item { opacity: 0; transform: translateY(16px); transition: opacity .65s var(--ease-soft), transform .65s var(--ease-soft); }
+.reveal-item.is-visible { opacity: 1; transform: translateY(0); }
+.social-button.reveal-item:nth-child(2) { transition-delay: .06s; }
+.social-button.reveal-item:nth-child(3) { transition-delay: .12s; }
+.social-button.reveal-item:nth-child(4) { transition-delay: .18s; }
+.info-spoiler.reveal-item { transition-duration: .7s; }
 
 @media (min-width: 1500px) {
   .info-sections { width: min(1160px, calc(100% - 80px)); }
@@ -524,6 +613,12 @@ a, button { font: inherit; }
 
 @media (max-width: 760px) {
   .hero { min-height: 35svh; padding: 32px 10px 22px; }
+  .hero-coordinate { margin-bottom: 14px; font-size: 9px; }
+  .pixel-decor { top: 18%; grid-template-columns: repeat(3, 8px); grid-auto-rows: 8px; gap: 4px; }
+  .pixel-decor-left { left: 4%; }
+  .pixel-decor-right { right: 4%; }
+  .section-overline { gap: 7px; font-size: 8px; letter-spacing: .12em; }
+  .overline-coordinate { display: none; }
   .server-ip-wrap { padding: 0 2px; }
   .server-version { margin-bottom: 10px; padding: 9px 13px; font-size: 12px; }
   .server-version strong { font-size: 15px; }
@@ -562,6 +657,7 @@ a, button { font: inherit; }
   .news-text, .info-list { font-size: 16px; }
   .info-list { padding: 20px 8px 0; gap: 11px; }
   .legal-notice { font-size: 10px; }
+  .reveal-item { transform: translateY(10px); }
 }
 
 @media (max-width: 380px) {
@@ -576,5 +672,54 @@ a, button { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .reveal-item { opacity: 1; transform: none; }
+}
+
+
+/* Сезонное монохромное оформление K.S.T */
+.holiday-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.holiday-garland { position: absolute; top: 0; left: 0; width: 100%; height: 92px; opacity: .95; }
+.holiday-garland svg { width: 100%; height: 100%; overflow: visible; }
+.garland-wire { fill: none; stroke: #999; stroke-width: 2.4; }
+.garland-lights circle { fill: #eee; stroke: #555; stroke-width: 2; animation: garland-glow 3.8s ease-in-out infinite alternate; }
+.garland-lights circle:nth-child(odd) { animation-delay: -1.7s; }
+@keyframes garland-glow { from { opacity: .45; filter: drop-shadow(0 0 1px #aaa); } to { opacity: 1; filter: drop-shadow(0 0 6px #fff); } }
+.holiday-corner { position: absolute; top: 100px; display: flex; flex-direction: column; gap: 22px; align-items: center; opacity: .62; filter: grayscale(1); }
+.holiday-left { left: 18px; transform: rotate(-8deg); }
+.holiday-right { right: 18px; transform: rotate(8deg); }
+.holiday-gift { display: grid; place-items: center; width: 42px; height: 36px; border: 2px solid #aaa; color: #ddd; font-size: 0; position: relative; }
+.holiday-gift-small { transform: scale(.72) rotate(-8deg); opacity: .8; }
+.holiday-gift::before { content: ""; position: absolute; left: 13px; top: -2px; height: 28px; border-left: 3px solid #aaa; }
+.holiday-gift::after { content: "⌁"; position: absolute; top: -18px; color: #ddd; font-size: 25px; }
+.holiday-candy { color: #ddd; font-size: 35px; transform: rotate(35deg); }
+.holiday-bauble { color: #ddd; font-size: 27px; text-shadow: 0 0 8px #aaa; }
+.holiday-hat { color: #ddd; font-size: 39px; transform: rotate(-25deg); text-shadow: 0 0 1px #fff; }
+.holiday-side-decor { position: absolute; top: 30%; display: flex; flex-direction: column; gap: 56px; color: #aaa; opacity: .22; font-size: 27px; text-shadow: 0 0 12px #aaa; }
+.holiday-side-left { left: 7%; } .holiday-side-right { right: 7%; }
+.holiday-side-decor span:nth-child(even) { transform: translateX(18px) scale(.8); }
+.holiday-side-decor span:nth-child(3) { font-size: 36px; }
+.holiday-tinsel { position: absolute; top: 35%; color: #999; font-size: 72px; opacity: .27; writing-mode: vertical-rl; }
+.holiday-tinsel-left { left: 2px; }
+.holiday-tinsel-right { right: 2px; transform: scaleX(-1); }
+.snow-layer { position: absolute; inset: 0; overflow: hidden; }
+.snowflake { position: absolute; top: -18px; color: #eee; opacity: .7; font-size: var(--flake-size, 8px); animation: snow-fall var(--flake-speed, 14s) linear infinite; animation-delay: var(--flake-delay, 0s); text-shadow: 0 0 5px #aaa; }
+@keyframes snow-fall { to { transform: translate3d(var(--flake-drift, 24px), 110vh, 0) rotate(240deg); } }
+.holiday-toggle { position: fixed; z-index: 30; right: 16px; bottom: 16px; min-height: 38px; padding: 0 13px; border: 1px solid #555; border-radius: 3px; background: rgba(12,12,12,.92); color: #ddd; font-size: 10px; font-weight: 700; letter-spacing: .08em; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s ease, border-color .2s ease, color .2s ease; }
+.holiday-toggle:hover { background: #222; border-color: #aaa; color: #fff; }
+body.holiday-off .holiday-layer { display: none; }
+body.holiday-off .holiday-toggle { opacity: .82; }
+@media (max-width: 760px) {
+  .holiday-garland { height: 52px; }
+  .holiday-corner { top: 80px; opacity: .4; transform: scale(.68); }
+  .holiday-side-decor { opacity: .12; gap: 42px; font-size: 20px; }
+  .holiday-side-left { left: 2%; } .holiday-side-right { right: 2%; }
+  .server-description { font-size: 13px; margin-bottom: 18px; }
+  .holiday-left { left: -3px; }
+  .holiday-right { right: -3px; }
+  .holiday-tinsel { display: none; }
+  .holiday-toggle { right: 10px; bottom: 10px; min-height: 35px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland-lights circle, .snowflake { animation: none !important; }
 }

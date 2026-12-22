@@ -11,8 +11,35 @@
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="holiday-layer" id="holiday-layer" aria-hidden="true">
+    <div class="holiday-garland">
+      <svg viewBox="0 0 1440 92" preserveAspectRatio="none">
+        <path class="garland-wire" d="M0 8 C180 78 300 78 480 28 S780 12 960 48 S1260 82 1440 18" />
+        <g class="garland-lights">
+          <circle cx="45" cy="24" r="5"/><circle cx="90" cy="38" r="7"/><circle cx="145" cy="52" r="5"/>
+          <circle cx="205" cy="62" r="6"/><circle cx="265" cy="64" r="5"/><circle cx="330" cy="62" r="7"/>
+          <circle cx="400" cy="43" r="5"/><circle cx="470" cy="31" r="6"/><circle cx="540" cy="22" r="5"/>
+          <circle cx="610" cy="18" r="7"/><circle cx="680" cy="19" r="5"/><circle cx="750" cy="24" r="6"/>
+          <circle cx="825" cy="31" r="5"/><circle cx="900" cy="40" r="7"/><circle cx="970" cy="51" r="5"/>
+          <circle cx="1040" cy="60" r="6"/><circle cx="1115" cy="64" r="5"/><circle cx="1190" cy="65" r="7"/>
+          <circle cx="1265" cy="54" r="5"/><circle cx="1340" cy="40" r="6"/><circle cx="1395" cy="27" r="5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="holiday-corner holiday-left"><span class="holiday-gift">▣</span><span class="holiday-candy">❧</span><span class="holiday-bauble">●</span><span class="holiday-gift holiday-gift-small">▣</span><span class="holiday-bauble">○</span><span class="holiday-hat">◢</span></div>
+    <div class="holiday-corner holiday-right"><span class="holiday-hat">◢</span><span class="holiday-bauble">○</span><span class="holiday-gift">▣</span><span class="holiday-candy">❧</span><span class="holiday-bauble">●</span><span class="holiday-gift holiday-gift-small">▣</span></div>
+    <div class="holiday-side-decor holiday-side-left"><span>✦</span><span>○</span><span>▣</span><span>✧</span><span>●</span></div>
+    <div class="holiday-side-decor holiday-side-right"><span>●</span><span>✧</span><span>▣</span><span>○</span><span>✦</span></div>
+    <div class="holiday-tinsel holiday-tinsel-left">〰</div><div class="holiday-tinsel holiday-tinsel-right">〰</div>
+    <div class="snow-layer" id="snow-layer"></div>
+  </div>
+  <button class="holiday-toggle" id="holiday-toggle" type="button" aria-pressed="true">НОВОГОДНИЙ РЕЖИМ: ВКЛ</button>
   <main>
     <section class="hero" aria-label="Адрес Minecraft-сервера">
+      <div class="pixel-decor pixel-decor-left" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="pixel-decor pixel-decor-right" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="hero-coordinate" aria-hidden="true">VANILLA SURVIVAL</div>
+      <p class="server-description">Дружелюбное ванильное выживание без гриферства и анархии. Стройте, исследуйте мир, объединяйтесь в гильдии и играйте вместе. PvP разрешено, но конфликты мы предпочитаем решать мирно.</p>
       <div class="server-version" aria-label="Майнкрафт сервер версии 26.3">
         <span>МАЙНКРАФТ СЕРВЕР</span>
         <strong>26.3</strong>
@@ -95,13 +122,14 @@
       <details class="info-spoiler" id="how-to-play-spoiler">
         <summary class="spoiler-summary">
           <span class="spoiler-heading">
-            <span class="spoiler-title">КАК ИГРАТЬ</span>
-            <span class="spoiler-caption">ПЕРВЫЙ ВХОД НА K.S.T</span>
+            <span class="spoiler-title">КАК ИГРАТЬ И FAQ</span>
+            <span class="spoiler-caption">ПОДКЛЮЧЕНИЕ И ОТВЕТЫ НА ВОПРОСЫ</span>
           </span>
           <svg class="spoiler-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </summary>
         <div class="spoiler-content">
           <ol class="info-list" id="how-to-play-list"></ol>
+          <div class="faq-block"><h2 class="faq-heading">ЧАСТЫЕ ВОПРОСЫ</h2><div class="faq-list" id="faq-list"></div></div>
         </div>
       </details>
       <details class="info-spoiler" id="advantages-spoiler">
@@ -140,7 +168,8 @@
 
   <footer class="site-footer">
     <p class="legal-notice">NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
-    <span class="footer-brand">KAYSE MINECRAFT SERVER</span>
+    <button class="footer-brand" id="easter-egg-trigger" type="button" aria-label="Секретная метка K.S.T">KAYSE MINECRAFT SERVER</button>
+    <p class="easter-egg-message" id="easter-egg-message" aria-live="polite"></p>
   </footer>
 </body>
 </html>
